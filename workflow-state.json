@@ -1,0 +1,17 @@
+{
+  "project": "Centerize PMS",
+  "change": "Workflow dashboard & graph-driven review setup",
+  "branch": "main",
+  "activePhase": 4,
+  "completion": 50,
+  "updated": "2026-06-06",
+  "phases": [
+    { "id": 1, "name": "Explore",     "tool": "explore-codebase",            "status": "done",        "note": "Map code via semantic_search & query_graph — graph before grep." },
+    { "id": 2, "name": "Impact Gate", "tool": "get_impact_radius / flows",   "status": "done",        "note": "Blast-radius check BEFORE editing. The break-nothing gate." },
+    { "id": 3, "name": "Design",      "tool": "UI/UX Pro Max · boundaries",  "status": "done",        "note": "Plan within module boundaries; keep API/WS/DB contracts additive." },
+    { "id": 4, "name": "Implement",   "tool": "TDD on high-risk zones",      "status": "in-progress", "note": "Small commits; graph auto-reindexes on each edit." },
+    { "id": 5, "name": "Self-Review", "tool": "review-changes",              "status": "todo",        "note": "Risk-scored detect_changes review of your own diff." },
+    { "id": 6, "name": "Verify",      "tool": "/verify · /run",              "status": "todo",        "note": "Run tests + boot app; exercise the flow end-to-end." },
+    { "id": 7, "name": "Commit",      "tool": "pre-commit hook · /review",   "status": "todo",        "note": "Hook runs detect-changes; merge only when green." }
+  ]
+}

@@ -1,3 +1,16 @@
+<!-- ┌──────────────────────────────────────────────────────────────────────────┐
+     │ 🤖 INSTRUCTION FOR CLAUDE — PHASE TRACKING (read this first)              │
+     │                                                                          │
+     │ Live phase status is tracked in `workflow-state.json`, which drives      │
+     │ `workflow-dashboard.html`. When a phase starts, advances, or completes,  │
+     │ modify ONLY `workflow-state.json` — update the relevant phase `status`   │
+     │ ("todo" | "in-progress" | "done"), `activePhase`, and `completion`.      │
+     │ Do NOT edit this document or the HTML for routine status changes; the    │
+     │ dashboard re-renders from the JSON automatically. This keeps update      │
+     │ token cost minimal. Edit this .md only when the *workflow itself*        │
+     │ changes (new phase, new tool, changed process).                          │
+     └──────────────────────────────────────────────────────────────────────────┘ -->
+
 # Centerize PMS — Project Development Workflow
 
 A graph-aware, break-nothing workflow for extending the Centerize PMS codebase.
