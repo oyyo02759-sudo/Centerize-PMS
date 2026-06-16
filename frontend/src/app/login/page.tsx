@@ -1,25 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/components/AuthProvider';
 
 /**
  * Login / landing page — visual source of truth: frontend/files/login_page.html
- * Auth is mocked (handoff: "mock data first"). Replace ACCOUNTS + handleLogin
- * with a real call to the NestJS backend and redirect to the dashboard later.
+ * Auth is mocked via useAuth() (handoff §3.1). On success it sets the auth
+ * cookie and redirects to the Room Grid (/); middleware bounces unauthenticated
+ * visitors back here. Swap useAuth().login for a real NestJS call later.
  */
 
-interface DemoAccount {
-  pass: string;
-  role: string;
-  label: string;
-}
-
-const ACCOUNTS: Record<string, DemoAccount> = {
-  'owner@centerize.app': { pass: 'password123', role: 'Owner', label: 'เจ้าของ' },
-  'admin@centerize.app': { pass: 'password123', role: 'Admin', label: 'ผู้ดูแลระบบ' },
-};
-
 export default function LoginPage() {
+  const router = useRouter();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
@@ -35,9 +29,9 @@ export default function LoginPage() {
   function handleLogin() {
     setError(false);
     setSuccess(null);
-    const account = ACCOUNTS[email.trim()];
-    if (account && password === account.pass) {
-      setSuccess(`เข้าสู่ระบบสำเร็จ · ${account.role} (${account.label})`);
+    if (login(email, password)) {
+      setSuccess('เข้าสู่ระบบสำเร็จ · กำลังเข้าสู่หน้าหลัก…');
+      router.push('/');
     } else {
       setError(true);
     }

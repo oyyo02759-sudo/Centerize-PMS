@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useProperties } from '@/hooks/useProperties';
 import { useApiStatus } from '@/hooks/useApiStatus';
+import { useAuth } from '@/components/AuthProvider';
 
 /**
  * Shared dashboard chrome — dark brand top nav (logo-upload slot, property
@@ -26,6 +27,7 @@ export function DashboardChrome() {
   const searchParams = useSearchParams();
   const { options } = useProperties();
   const apiStatus = useApiStatus();
+  const { user } = useAuth();
   const property = searchParams.get('property') ?? options[0]?.id ?? '';
   const [logo, setLogo] = useState<string | null>(null);
 
@@ -85,8 +87,11 @@ export function DashboardChrome() {
               </option>
             ))}
           </select>
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-orange text-[11px] font-bold text-white">
-            O
+          <div
+            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-orange text-[11px] font-bold text-white"
+            title={user ? `${user.role} · ${user.email}` : undefined}
+          >
+            {user?.role.charAt(0) ?? 'O'}
           </div>
         </div>
       </nav>
