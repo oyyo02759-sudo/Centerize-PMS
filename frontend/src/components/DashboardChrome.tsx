@@ -18,7 +18,7 @@ const TABS = [
   { href: '/invoices', label: 'บิล', icon: <InvoiceIcon />, enabled: true },
   { href: '/work-instructions', label: 'คู่มือ', icon: <BookIcon />, enabled: true },
   { href: '/maintenance', label: 'ซ่อมบำรุง', icon: <ToolIcon />, enabled: true },
-  { href: '/settings', label: 'ตั้งค่า', icon: <SettingsIcon />, enabled: false },
+  { href: '/settings', label: 'ตั้งค่า', icon: <SettingsIcon />, enabled: true },
 ];
 
 export function DashboardChrome() {
