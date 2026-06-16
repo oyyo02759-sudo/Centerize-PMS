@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Invoice, Lease, Tenant } from '@prisma/client';
+import { decimalToNumber } from '../../common/serialize';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
   computeBillingBadge,
@@ -11,6 +12,7 @@ import {
 } from './property.mapper';
 import {
   GridRoomCell,
+  LeaseSummary,
   PropertyDetail,
   PropertyGridMatrix,
   PropertySummary,
@@ -44,6 +46,33 @@ export class PropertyService {
   async getGridRoomCells(propertyId: string): Promise<GridRoomCell[]> {
     await this.findPropertyOrThrow(propertyId);
     return this.buildGridRoomCells(propertyId);
+  }
+
+  async listActiveLeases(propertyId: string): Promise<LeaseSummary[]> {
+    await this.findPropertyOrThrow(propertyId);
+    const leases = await this.prisma.lease.findMany({
+      where: {
+        propertyId,
+        deletedAt: null,
+        status: { in: ['ACTIVE', 'NOTICE_GIVEN'] },
+      },
+      include: {
+        room: { select: { roomNumber: true } },
+        primaryTenant: { select: { fullName: true } },
+      },
+      orderBy: { room: { roomNumber: 'asc' } },
+    });
+
+    return leases.map((lease) => ({
+      id: lease.id,
+      roomId: lease.roomId,
+      roomNumber: lease.room.roomNumber,
+      tenantId: lease.primaryTenantId,
+      tenantName: lease.primaryTenant.fullName,
+      status: lease.status,
+      monthlyRent: decimalToNumber(lease.monthlyRent),
+      currency: lease.currency.trim(),
+    }));
   }
 
   private async findPropertyOrThrow(id: string) {

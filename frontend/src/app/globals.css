@@ -1,1 +1,52 @@
 @import "tailwindcss";
+
+/*
+ * Centerize PMS — Design tokens
+ * Source of truth: frontend/files/HANDOFF_TO_CLAUDE_CODE.md §2
+ * Tailwind v4 reads these under @theme and generates matching utilities,
+ * e.g. --color-brand-dark → bg-brand-dark / text-brand-dark / border-brand-dark.
+ */
+@theme {
+  /* Typography — Noto Sans Thai is loaded via <link> in layout.tsx */
+  --font-sans: 'Noto Sans Thai', system-ui, sans-serif;
+
+  /* Brand palette */
+  --color-brand-dark: #37160a; /* Header, nav, primary buttons */
+  --color-brand-orange: #d0643e; /* Accent, hover, highlight */
+  --color-brand-peach: #eb8e6e; /* Subtext, secondary */
+  --color-brand-bg: #fdf5f3; /* Warm background */
+  --color-neutral-bg: #f3f4f6; /* App page background */
+
+  /* Room status — vacant (เขียว) */
+  --color-vacant-bg: #f0fdf4;
+  --color-vacant-text: #15803d;
+  --color-vacant-dot: #16a34a;
+
+  /* Room status — occupied (น้ำเงิน) */
+  --color-occupied-bg: #eff6ff;
+  --color-occupied-text: #1d4ed8;
+  --color-occupied-dot: #2563eb;
+
+  /* Room status — reserved (เหลือง) */
+  --color-reserved-bg: #fffbeb;
+  --color-reserved-text: #b45309;
+  --color-reserved-dot: #d97706;
+
+  /* Room status — maintenance (ส้ม) */
+  --color-maintenance-bg: #fff7ed;
+  --color-maintenance-text: #c2410c;
+  --color-maintenance-dot: #ea580c;
+
+  /* Invoice status — paid (เขียว) */
+  --color-paid-bg: #f0fdf4;
+  --color-paid-text: #16a34a;
+
+  /* Invoice status — unpaid (แดง) */
+  --color-unpaid-bg: #fef2f2;
+  --color-unpaid-text: #dc2626;
+}
+
+body {
+  background: var(--color-neutral-bg);
+  font-family: var(--font-sans);
+}

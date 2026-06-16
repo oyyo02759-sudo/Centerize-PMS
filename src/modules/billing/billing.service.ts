@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Invoice, InvoiceLine, Prisma } from '@prisma/client';
+import { Invoice, InvoiceLine, InvoiceStatus, Prisma } from '@prisma/client';
 import { decimalToNumber, jsonRecord } from '../../common/serialize';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -53,9 +53,57 @@ export interface InvoiceDetailDto {
   updatedAt: string;
 }
 
+export interface InvoiceSummaryDto {
+  id: string;
+  invoiceNumber: string;
+  status: string;
+  propertyId: string;
+  roomId: string | null;
+  roomNumber: string | null;
+  tenantId: string | null;
+  tenantName: string | null;
+  totalAmount: number;
+  amountPaid: number;
+  dueDate: string | null;
+}
+
+export interface ListInvoicesFilter {
+  propertyId?: string;
+  status?: InvoiceStatus;
+}
+
 @Injectable()
 export class BillingService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async listInvoices(filter: ListInvoicesFilter): Promise<InvoiceSummaryDto[]> {
+    const where: Prisma.InvoiceWhereInput = { deletedAt: null };
+    if (filter.propertyId) where.propertyId = filter.propertyId;
+    if (filter.status) where.status = filter.status;
+
+    const invoices = await this.prisma.invoice.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        room: { select: { roomNumber: true } },
+        tenant: { select: { fullName: true } },
+      },
+    });
+
+    return invoices.map((invoice) => ({
+      id: invoice.id,
+      invoiceNumber: invoice.invoiceNumber,
+      status: invoice.status,
+      propertyId: invoice.propertyId,
+      roomId: invoice.roomId,
+      roomNumber: invoice.room?.roomNumber ?? null,
+      tenantId: invoice.tenantId,
+      tenantName: invoice.tenant?.fullName ?? null,
+      totalAmount: decimalToNumber(invoice.totalAmount),
+      amountPaid: decimalToNumber(invoice.amountPaid),
+      dueDate: invoice.dueDate?.toISOString().slice(0, 10) ?? null,
+    }));
+  }
 
   async getInvoice(id: string): Promise<InvoiceDetailDto> {
     const invoice = await this.prisma.invoice.findFirst({

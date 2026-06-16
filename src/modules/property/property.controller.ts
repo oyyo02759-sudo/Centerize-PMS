@@ -15,6 +15,11 @@ export class PropertyController {
     return this.propertyService.getGridMatrix(id);
   }
 
+  @Get(':id/leases')
+  listLeases(@Param('id', ParseUUIDPipe) id: string) {
+    return this.propertyService.listActiveLeases(id);
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.propertyService.findOne(id);

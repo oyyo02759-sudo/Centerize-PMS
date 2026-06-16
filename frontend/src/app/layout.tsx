@@ -9,14 +9,15 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="th">
-      <body className="bg-gray-50 text-gray-900 antialiased">
-        <nav className="h-12 bg-white border-b border-gray-200 flex items-center px-6 shadow-sm">
-          <span className="font-semibold text-sm tracking-wide text-indigo-700">
-            Centerize PMS
-          </span>
-        </nav>
-        <main className="max-w-7xl mx-auto px-4 py-6">{children}</main>
-      </body>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700;900&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="bg-neutral-bg text-gray-900 antialiased">{children}</body>
     </html>
   );
 }

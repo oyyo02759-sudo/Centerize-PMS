@@ -84,6 +84,12 @@ CREATE TYPE payment_provider AS ENUM (
     'opn'
 );
 
+CREATE TYPE work_instruction_status AS ENUM (
+    'DRAFT',
+    'PUBLISHED',
+    'ARCHIVED'
+);
+
 -- ---------------------------------------------------------------------------
 -- Utility: updated_at trigger
 -- ---------------------------------------------------------------------------
@@ -675,6 +681,59 @@ CREATE INDEX audit_logs_correlation_id_idx ON audit_logs (correlation_id) WHERE 
 CREATE INDEX audit_logs_actor_idx ON audit_logs (actor_id) WHERE actor_id IS NOT NULL;
 
 COMMENT ON TABLE audit_logs IS 'WHO changed WHAT state WHEN — append-only; no UPDATE/DELETE in application layer.';
+
+-- ---------------------------------------------------------------------------
+-- Work instructions (SOP / procedure documents for staff reference)
+-- ---------------------------------------------------------------------------
+CREATE TABLE work_instructions (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    organization_id UUID NOT NULL REFERENCES organizations (id),
+    category        TEXT NOT NULL,
+    title           TEXT NOT NULL,
+    summary         TEXT,
+    status          work_instruction_status NOT NULL DEFAULT 'DRAFT',
+    version         INTEGER NOT NULL DEFAULT 1,
+    tags            TEXT[] NOT NULL DEFAULT '{}',
+    metadata        JSONB NOT NULL DEFAULT '{}'::JSONB,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at      TIMESTAMPTZ,
+
+    CONSTRAINT work_instructions_category_not_empty CHECK (length(trim(category)) > 0),
+    CONSTRAINT work_instructions_title_not_empty CHECK (length(trim(title)) > 0),
+    CONSTRAINT work_instructions_version_positive CHECK (version >= 1)
+);
+
+CREATE INDEX work_instructions_organization_id_idx ON work_instructions (organization_id);
+CREATE INDEX work_instructions_org_category_idx ON work_instructions (organization_id, category);
+CREATE INDEX work_instructions_status_idx ON work_instructions (status);
+
+CREATE TRIGGER work_instructions_set_updated_at
+    BEFORE UPDATE ON work_instructions
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+COMMENT ON TABLE work_instructions IS 'SOP / standard operating procedure documents; steps live in work_instruction_steps.';
+
+CREATE TABLE work_instruction_steps (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    work_instruction_id UUID NOT NULL REFERENCES work_instructions (id) ON DELETE CASCADE,
+    step_number         INTEGER NOT NULL,
+    title               TEXT NOT NULL,
+    body                TEXT,
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT work_instruction_steps_title_not_empty CHECK (length(trim(title)) > 0),
+    CONSTRAINT work_instruction_steps_step_number_positive CHECK (step_number >= 1),
+    CONSTRAINT work_instruction_steps_unique_number UNIQUE (work_instruction_id, step_number)
+);
+
+CREATE INDEX work_instruction_steps_work_instruction_id_idx
+    ON work_instruction_steps (work_instruction_id);
+
+CREATE TRIGGER work_instruction_steps_set_updated_at
+    BEFORE UPDATE ON work_instruction_steps
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- ---------------------------------------------------------------------------
 -- Referential integrity: scope leases/invoices to same organization as property

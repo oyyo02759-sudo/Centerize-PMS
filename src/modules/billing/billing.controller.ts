@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { InvoiceStatus } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   IsArray,
@@ -10,6 +19,16 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { BillingService } from './billing.service';
+
+const INVOICE_STATUSES = [
+  'DRAFT',
+  'ISSUED',
+  'PARTIALLY_PAID',
+  'PAID',
+  'OVERDUE',
+  'VOID',
+  'WRITTEN_OFF',
+] as const;
 
 class MeterReadingDto {
   @IsIn(['electricity', 'water'])
@@ -44,6 +63,18 @@ class GenerateInvoiceBodyDto {
 @Controller('billing')
 export class BillingController {
   constructor(private readonly billingService: BillingService) {}
+
+  @Get('invoices')
+  listInvoices(
+    @Query('propertyId') propertyId?: string,
+    @Query('status') status?: string,
+  ) {
+    const normalizedStatus =
+      status && (INVOICE_STATUSES as readonly string[]).includes(status)
+        ? (status as InvoiceStatus)
+        : undefined;
+    return this.billingService.listInvoices({ propertyId, status: normalizedStatus });
+  }
 
   @Get('invoices/:id')
   getInvoice(@Param('id', ParseUUIDPipe) id: string) {

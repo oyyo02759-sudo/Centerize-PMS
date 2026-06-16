@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Centerize PMS – Invoice</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans Thai',sans-serif;background:#F3F4F6;min-height:100vh;}
+.app{max-width:600px;margin:0 auto;background:#F3F4F6;min-height:100vh;display:flex;flex-direction:column;}
+
+/* TOP NAV */
+.topnav{background:#37160A;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.nav-left{display:flex;align-items:center;gap:10px;}
+.nav-brand-name{color:#FDF5F3;font-size:14px;font-weight:700;}
+.nav-brand-sub{color:rgba(235,142,110,0.8);font-size:10px;}
+.nav-avatar{width:32px;height:32px;background:#D0643E;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;}
+
+/* TABS */
+.tabs{background:#fff;border-bottom:0.5px solid #E5E7EB;display:flex;padding:0 14px;overflow-x:auto;}
+.tab{padding:12px 12px;font-size:13px;color:#6B7280;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;}
+.tab.active{color:#D0643E;border-bottom-color:#D0643E;font-weight:700;}
+
+/* CONTENT */
+.content{flex:1;padding:14px;display:flex;flex-direction:column;gap:14px;}
+
+/* CREATE INVOICE CARD */
+.create-card{background:#fff;border-radius:14px;border:0.5px solid #E5E7EB;overflow:hidden;}
+.create-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.create-header h3{font-size:14px;font-weight:700;color:#37160A;display:flex;align-items:center;gap:8px;}
+.create-header .toggle-icon{color:#D0643E;font-size:18px;transition:transform 0.2s;}
+.create-header.open .toggle-icon{transform:rotate(180deg);}
+.create-body{padding:0 16px 16px;display:none;flex-direction:column;gap:12px;}
+.create-body.open{display:flex;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:12px;color:#6B7280;font-weight:500;}
+.field input, .field select{padding:9px 12px;border-radius:8px;border:0.5px solid #D1D5DB;font-size:13px;font-family:'Noto Sans Thai',sans-serif;background:#F9FAFB;color:#111;outline:none;}
+.field input:focus, .field select:focus{border-color:#D0643E;background:#fff;}
+.calc-box{background:#FDF5F3;border:0.5px solid rgba(208,100,62,0.2);border-radius:10px;padding:12px;}
+.calc-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;}
+.calc-row .label{color:#6B7280;}
+.calc-row .val{font-weight:500;color:#111;}
+.calc-total{display:flex;justify-content:space-between;font-size:15px;font-weight:900;color:#37160A;border-top:0.5px solid rgba(208,100,62,0.2);margin-top:8px;padding-top:8px;}
+.btn-create{background:#37160A;color:#FDF5F3;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;font-family:'Noto Sans Thai',sans-serif;cursor:pointer;width:100%;transition:background 0.15s;}
+.btn-create:hover{background:#D0643E;}
+
+/* FILTER */
+.filter-row{display:flex;gap:8px;}
+.filter-btn{padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;font-family:'Noto Sans Thai',sans-serif;cursor:pointer;border:0.5px solid #D1D5DB;background:#fff;color:#6B7280;transition:all 0.15s;}
+.filter-btn.active{background:#37160A;color:#FDF5F3;border-color:#37160A;}
+.filter-btn.paid.active{background:#16a34a;border-color:#16a34a;}
+.filter-btn.unpaid.active{background:#dc2626;border-color:#dc2626;}
+
+/* INVOICE LIST */
+.invoice-list{display:flex;flex-direction:column;gap:10px;}
+.invoice-card{background:#fff;border-radius:14px;border:0.5px solid #E5E7EB;padding:14px 16px;cursor:pointer;transition:border-color 0.15s;}
+.invoice-card:hover{border-color:#D0643E;}
+.inv-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.inv-room{font-size:15px;font-weight:900;color:#37160A;}
+.inv-tenant{font-size:12px;color:#6B7280;margin-top:1px;}
+.inv-status{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;}
+.inv-status.paid{background:#f0fdf4;color:#16a34a;border:0.5px solid #86efac;}
+.inv-status.unpaid{background:#fef2f2;color:#dc2626;border:0.5px solid #fca5a5;}
+.inv-bottom{display:flex;align-items:center;justify-content:space-between;}
+.inv-amount{font-size:18px;font-weight:900;color:#111;}
+.inv-due{font-size:11px;color:#9CA3AF;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:1.5rem;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;}
+.modal-handle{width:40px;height:4px;background:#E5E7EB;border-radius:999px;margin:0 auto 1.25rem;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.modal-title{font-size:18px;font-weight:900;color:#111;}
+.modal-close{background:#F3F4F6;border:none;border-radius:8px;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#6B7280;font-size:18px;}
+.section-label{font-size:11px;color:#9CA3AF;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin:1rem 0 8px;}
+.detail-rows{background:#F9FAFB;border-radius:10px;overflow:hidden;border:0.5px solid #E5E7EB;}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:13px;border-bottom:0.5px solid #E5E7EB;}
+.detail-row:last-child{border-bottom:none;}
+.detail-row .dk{color:#6B7280;}
+.detail-row .dv{font-weight:500;color:#111;}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#37160A;border-radius:10px;margin-top:10px;}
+.total-row .tk{color:#EB8E6E;font-size:13px;}
+.total-row .tv{color:#FDF5F3;font-size:20px;font-weight:900;}
+
+/* QR */
+.qr-section{background:#F9FAFB;border:0.5px solid #E5E7EB;border-radius:14px;padding:16px;text-align:center;margin-top:4px;}
+.qr-title{font-size:13px;color:#6B7280;margin-bottom:12px;}
+#qrcode{display:flex;justify-content:center;margin-bottom:12px;}
+#qrcode canvas, #qrcode img{border-radius:8px;}
+.qr-amount{font-size:22px;font-weight:900;color:#37160A;margin-bottom:4px;}
+.qr-note{font-size:11px;color:#9CA3AF;}
+.modal-actions{display:flex;gap:8px;margin-top:1.25rem;}
+.btn-modal{flex:1;padding:12px;border-radius:10px;font-size:13px;font-weight:700;font-family:'Noto Sans Thai',sans-serif;cursor:pointer;border:0.5px solid #E5E7EB;background:#F3F4F6;color:#111;}
+.btn-modal.primary{background:#37160A;color:#FDF5F3;border-color:#37160A;}
+.btn-modal.primary:hover{background:#D0643E;}
+.btn-modal.success{background:#16a34a;color:#fff;border-color:#16a34a;}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="topnav">
+    <div class="nav-left">
+      <div style="display:flex;flex-direction:column;">
+        <span class="nav-brand-name">Centerize PMS</span>
+        <span class="nav-brand-sub">ระบบจัดการหอพัก</span>
+      </div>
+    </div>
+    <div class="nav-avatar">O</div>
+  </nav>
+
+  <div class="tabs">
+    <div class="tab"><i class="ti ti-grid-dots"></i> ห้องพัก</div>
+    <div class="tab active"><i class="ti ti-file-invoice"></i> บิล</div>
+    <div class="tab"><i class="ti ti-tool"></i> ซ่อมบำรุง</div>
+    <div class="tab"><i class="ti ti-settings"></i> ตั้งค่า</div>
+  </div>
+
+  <div class="content">
+
+    <!-- CREATE INVOICE -->
+    <div class="create-card">
+      <div class="create-header" id="createHeader" onclick="toggleCreate()">
+        <h3><i class="ti ti-plus" style="color:#D0643E"></i> ออกบิลใหม่</h3>
+        <i class="ti ti-chevron-down toggle-icon" id="toggleIcon"></i>
+      </div>
+      <div class="create-body" id="createBody">
+        <div class="form-row">
+          <div class="field">
+            <label>โครงการ</label>
+            <select id="fProp" onchange="updateCalc()">
+              <option value="A">Property A</option>
+              <option value="B">Property B</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ห้อง</label>
+            <select id="fRoom" onchange="updateCalc()">
+              <option value="2">ห้อง 2 – สมชาย</option>
+              <option value="3">ห้อง 3 – วิภา</option>
+              <option value="9">ห้อง 9 – นิดา</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>มิเตอร์ไฟ (ยูนิต)</label>
+            <input type="number" id="fElec" value="120" min="0" onchange="updateCalc()"/>
+          </div>
+          <div class="field">
+            <label>มิเตอร์น้ำ (ยูนิต)</label>
+            <input type="number" id="fWater" value="8" min="0" onchange="updateCalc()"/>
+          </div>
+        </div>
+        <div class="calc-box">
+          <div class="calc-row"><span class="label">ค่าเช่า</span><span class="val" id="cRent">฿4,500</span></div>
+          <div class="calc-row"><span class="label">ค่าไฟ (<span id="cElecU">120</span> ยูนิต × ฿7)</span><span class="val" id="cElec">฿840</span></div>
+          <div class="calc-row"><span class="label">ค่าน้ำ (<span id="cWaterU">8</span> ยูนิต × ฿18)</span><span class="val" id="cWater">฿144</span></div>
+          <div class="calc-total"><span>รวมทั้งสิ้น</span><span id="cTotal">฿5,484</span></div>
+        </div>
+        <button class="btn-create" onclick="createInvoice()">
+          <i class="ti ti-file-plus"></i> ออกบิล
+        </button>
+      </div>
+    </div>
+
+    <!-- FILTER -->
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setFilter('all',this)">ทั้งหมด</button>
+      <button class="filter-btn paid" onclick="setFilter('paid',this)">ชำระแล้ว</button>
+      <button class="filter-btn unpaid" onclick="setFilter('unpaid',this)">ค้างชำระ</button>
+    </div>
+
+    <!-- INVOICE LIST -->
+    <div class="invoice-list" id="invoiceList"></div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <span class="modal-title" id="mTitle"></span>
+      <button class="modal-close" onclick="closeModalDirect()"><i class="ti ti-x"></i></button>
+    </div>
+    <p class="section-label">รายละเอียดบิล</p>
+    <div class="detail-rows" id="mDetail"></div>
+    <div class="total-row" id="mTotal"></div>
+    <p class="section-label">ชำระผ่าน PromptPay</p>
+    <div class="qr-section">
+      <p class="qr-title">สแกน QR เพื่อชำระเงิน</p>
+      <div id="qrcode"></div>
+      <div class="qr-amount" id="qrAmount"></div>
+      <div class="qr-note">PromptPay · Centerize PMS · อ้างอิงบิล <span id="qrRef"></span></div>
+    </div>
+    <div class="modal-actions" id="mActions"></div>
+  </div>
+</div>
+
+<script>
+const RATES={A:{rent:4500,elec:7,water:18},B:{rent:3500,elec:7,water:18}};
+let currentFilter='all';
+let invoices=[
+  {id:'INV-001',room:'2',tenant:'สมชาย ใจดี',prop:'A',status:'unpaid',rent:4500,elec:840,elecU:120,water:144,waterU:8,due:'30 มิ.ย. 2569'},
+  {id:'INV-002',room:'3',tenant:'วิภา รักดี',prop:'A',status:'paid',rent:4500,elec:630,elecU:90,water:108,waterU:6,due:'30 มิ.ย. 2569'},
+  {id:'INV-003',room:'4',tenant:'ธนา สุขใจ',prop:'A',status:'unpaid',rent:5000,elec:980,elecU:140,water:162,waterU:9,due:'30 มิ.ย. 2569'},
+  {id:'INV-004',room:'1',tenant:'กานดา สดใส',prop:'B',status:'paid',rent:3500,elec:490,elecU:70,water:90,waterU:5,due:'30 มิ.ย. 2569'},
+  {id:'INV-005',room:'6',tenant:'วรรณา แจ่มใส',prop:'B',status:'unpaid',rent:3500,elec:700,elecU:100,water:126,waterU:7,due:'1 ก.ค. 2569'},
+];
+
+function total(inv){return inv.rent+inv.elec+inv.water;}
+function fmt(n){return '฿'+n.toLocaleString();}
+
+function renderList(){
+  const list=document.getElementById('invoiceList');
+  const filtered=currentFilter==='all'?invoices:invoices.filter(i=>i.status===currentFilter);
+  if(!filtered.length){list.innerHTML='<div style="text-align:center;padding:2rem;color:#9CA3AF;font-size:13px;">ไม่มีบิลในขณะนี้</div>';return;}
+  list.innerHTML=filtered.map((inv,i)=>`
+    <div class="invoice-card" onclick="openModal(${invoices.indexOf(inv)})">
+      <div class="inv-top">
+        <div>
+          <div class="inv-room">ห้อง ${inv.room} · Property ${inv.prop}</div>
+          <div class="inv-tenant">${inv.tenant}</div>
+        </div>
+        <span class="inv-status ${inv.status}">${inv.status==='paid'?'ชำระแล้ว':'ค้างชำระ'}</span>
+      </div>
+      <div class="inv-bottom">
+        <span class="inv-amount">${fmt(total(inv))}</span>
+        <span class="inv-due">ครบ ${inv.due}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setFilter(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>{
+    b.classList.remove('active');
+  });
+  btn.classList.add('active');
+  renderList();
+}
+
+function toggleCreate(){
+  const body=document.getElementById('createBody');
+  const header=document.getElementById('createHeader');
+  const icon=document.getElementById('toggleIcon');
+  body.classList.toggle('open');
+  header.classList.toggle('open');
+}
+
+function updateCalc(){
+  const prop=document.getElementById('fProp').value;
+  const elecU=parseInt(document.getElementById('fElec').value)||0;
+  const waterU=parseInt(document.getElementById('fWater').value)||0;
+  const r=RATES[prop];
+  const elec=elecU*r.elec;
+  const water=waterU*r.water;
+  const t=r.rent+elec+water;
+  document.getElementById('cRent').textContent=fmt(r.rent);
+  document.getElementById('cElecU').textContent=elecU;
+  document.getElementById('cWaterU').textContent=waterU;
+  document.getElementById('cElec').textContent=fmt(elec);
+  document.getElementById('cWater').textContent=fmt(water);
+  document.getElementById('cTotal').textContent=fmt(t);
+}
+
+function createInvoice(){
+  const prop=document.getElementById('fProp').value;
+  const roomEl=document.getElementById('fRoom');
+  const roomText=roomEl.options[roomEl.selectedIndex].text;
+  const room=roomText.split(' ')[1];
+  const tenant=roomText.split('– ')[1];
+  const elecU=parseInt(document.getElementById('fElec').value)||0;
+  const waterU=parseInt(document.getElementById('fWater').value)||0;
+  const r=RATES[prop];
+  const newInv={
+    id:'INV-00'+(invoices.length+1),
+    room,tenant,prop,status:'unpaid',
+    rent:r.rent,
+    elec:elecU*r.elec,elecU,
+    water:waterU*r.water,waterU,
+    due:'31 ก.ค. 2569'
+  };
+  invoices.unshift(newInv);
+  renderList();
+  toggleCreate();
+  openModal(0);
+}
+
+function openModal(i){
+  const inv=invoices[i];
+  const t=total(inv);
+  document.getElementById('mTitle').textContent=`บิล ${inv.id}`;
+  document.getElementById('mDetail').innerHTML=`
+    <div class="detail-row"><span class="dk">ห้อง</span><span class="dv">ห้อง ${inv.room} · Property ${inv.prop}</span></div>
+    <div class="detail-row"><span class="dk">ผู้เช่า</span><span class="dv">${inv.tenant}</span></div>
+    <div class="detail-row"><span class="dk">ค่าเช่า</span><span class="dv">${fmt(inv.rent)}</span></div>
+    <div class="detail-row"><span class="dk">ค่าไฟ (${inv.elecU} ยูนิต)</span><span class="dv">${fmt(inv.elec)}</span></div>
+    <div class="detail-row"><span class="dk">ค่าน้ำ (${inv.waterU} ยูนิต)</span><span class="dv">${fmt(inv.water)}</span></div>
+    <div class="detail-row"><span class="dk">ครบกำหนด</span><span class="dv">${inv.due}</span></div>
+  `;
+  document.getElementById('mTotal').innerHTML=`<span class="tk">รวมทั้งสิ้น</span><span class="tv">${fmt(t)}</span>`;
+
+  // QR PromptPay
+  const qrEl=document.getElementById('qrcode');
+  qrEl.innerHTML='';
+  const promptpayData=`00020101021129370016A000000677010111011300668123456785802TH5306THB54${String(t).padStart(4,'0')}5303764630`;
+  try{
+    new QRCode(qrEl,{text:`promptpay:0812345678:${t}`,width:160,height:160,colorDark:'#37160A',colorLight:'#ffffff'});
+  }catch(e){
+    qrEl.innerHTML=`<div style="width:160px;height:160px;background:#F3F4F6;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#9CA3AF;margin:0 auto;">QR Preview</div>`;
+  }
+  document.getElementById('qrAmount').textContent=fmt(t);
+  document.getElementById('qrRef').textContent=inv.id;
+
+  const isPaid=inv.status==='paid';
+  document.getElementById('mActions').innerHTML=isPaid
+    ?`<button class="btn-modal success" disabled><i class="ti ti-circle-check"></i> ชำระแล้ว</button>`
+    :`<button class="btn-modal" onclick="markPaid(${i})">บันทึกชำระ</button><button class="btn-modal primary">แชร์บิล</button>`;
+
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function markPaid(i){
+  invoices[i].status='paid';
+  renderList();
+  closeModalDirect();
+}
+function closeModal(e){if(e.target===document.getElementById('modalOverlay'))closeModalDirect();}
+function closeModalDirect(){document.getElementById('modalOverlay').classList.remove('open');}
+
+renderList();
+</script>
+</body>
+</html>

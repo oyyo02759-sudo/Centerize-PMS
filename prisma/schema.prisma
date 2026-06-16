@@ -101,6 +101,14 @@ enum PaymentProvider {
   @@map("payment_provider")
 }
 
+enum WorkInstructionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+
+  @@map("work_instruction_status")
+}
+
 // ---------------------------------------------------------------------------
 // Models
 // ---------------------------------------------------------------------------
@@ -124,6 +132,7 @@ model Organization {
   paymentWebhookEvents   PaymentWebhookEvent[]
   paymentLogs            PaymentLog[]
   auditLogs              AuditLog[]
+  workInstructions       WorkInstruction[]
 
   @@map("organizations")
 }
@@ -490,4 +499,47 @@ model AuditLog {
   @@index([propertyId, occurredAt(sort: Desc)])
   @@index([organizationId, occurredAt(sort: Desc)])
   @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------------
+// Work Instructions (SOP / procedure documents for staff reference)
+// ---------------------------------------------------------------------------
+
+model WorkInstruction {
+  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String                @map("organization_id") @db.Uuid
+  category       String
+  title          String
+  summary        String?
+  status         WorkInstructionStatus @default(DRAFT)
+  version        Int                   @default(1)
+  tags           String[]              @default([])
+  metadata       Json                  @default("{}")
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime?             @map("deleted_at") @db.Timestamptz(6)
+
+  organization Organization          @relation(fields: [organizationId], references: [id])
+  steps        WorkInstructionStep[]
+
+  @@index([organizationId])
+  @@index([organizationId, category])
+  @@index([status])
+  @@map("work_instructions")
+}
+
+model WorkInstructionStep {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workInstructionId String   @map("work_instruction_id") @db.Uuid
+  stepNumber        Int      @map("step_number")
+  title             String
+  body              String?
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  workInstruction WorkInstruction @relation(fields: [workInstructionId], references: [id], onDelete: Cascade)
+
+  @@unique([workInstructionId, stepNumber])
+  @@index([workInstructionId])
+  @@map("work_instruction_steps")
 }

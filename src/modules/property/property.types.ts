@@ -48,3 +48,14 @@ export interface PropertyGridMatrix {
   rooms: GridRoomCell[];
   generatedAt: string;
 }
+
+export interface LeaseSummary {
+  id: string;
+  roomId: string;
+  roomNumber: string;
+  tenantId: string;
+  tenantName: string;
+  status: string;
+  monthlyRent: number;
+  currency: string;
+}

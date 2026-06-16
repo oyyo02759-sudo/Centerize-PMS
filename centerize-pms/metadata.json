@@ -1,0 +1,6 @@
+{
+  "name": "Centerize PMS",
+  "description": "Interactive technical specification and live simulation console of the high-performance grid synchronization module",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

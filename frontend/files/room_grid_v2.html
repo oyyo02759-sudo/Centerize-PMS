@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Centerize PMS – Room Grid</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans Thai',sans-serif;background:#F3F4F6;min-height:100vh;}
+.app{max-width:600px;margin:0 auto;background:#F3F4F6;min-height:100vh;display:flex;flex-direction:column;}
+
+/* TOP NAV */
+.topnav{background:#37160A;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.nav-left{display:flex;align-items:center;gap:10px;}
+.logo-slot{width:42px;height:42px;border-radius:10px;border:1.5px dashed rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;position:relative;flex-shrink:0;transition:border-color 0.15s;background:rgba(255,255,255,0.05);}
+.logo-slot:hover{border-color:rgba(235,142,110,0.6);}
+.logo-slot img{width:100%;height:100%;object-fit:contain;display:none;}
+.logo-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}
+.logo-placeholder i{font-size:16px;color:rgba(255,255,255,0.3);}
+.logo-placeholder span{font-size:8px;color:rgba(255,255,255,0.25);white-space:nowrap;}
+.logo-slot input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.nav-brand{display:flex;flex-direction:column;}
+.nav-brand-name{color:#FDF5F3;font-size:14px;font-weight:700;line-height:1.2;}
+.nav-brand-sub{color:rgba(235,142,110,0.8);font-size:10px;}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.property-select{background:rgba(255,255,255,0.1);border:0.5px solid rgba(255,255,255,0.2);color:#FDF5F3;border-radius:8px;padding:6px 10px;font-size:13px;font-family:'Noto Sans Thai',sans-serif;cursor:pointer;outline:none;}
+.property-select option{background:#37160A;color:#FDF5F3;}
+.nav-avatar{width:32px;height:32px;background:#D0643E;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;flex-shrink:0;}
+
+/* TABS */
+.tabs{background:#fff;border-bottom:0.5px solid #E5E7EB;display:flex;padding:0 14px;gap:4px;overflow-x:auto;}
+.tab{padding:12px 12px;font-size:13px;color:#6B7280;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all 0.15s;}
+.tab.active{color:#D0643E;border-bottom-color:#D0643E;font-weight:700;}
+
+/* CONTENT */
+.content{flex:1;padding:14px;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.stat{background:#fff;border:0.5px solid #E5E7EB;border-radius:10px;padding:10px 8px;text-align:center;}
+.stat-num{font-size:20px;font-weight:900;margin-bottom:2px;}
+.stat-label{font-size:10px;color:#9CA3AF;}
+.stat.vacant .stat-num{color:#16a34a;}
+.stat.occupied .stat-num{color:#2563eb;}
+.stat.reserved .stat-num{color:#d97706;}
+.stat.maintenance .stat-num{color:#dc2626;}
+
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#6B7280;}
+.legend-dot{width:8px;height:8px;border-radius:50%;}
+.grid-label{font-size:11px;color:#9CA3AF;margin-bottom:8px;font-weight:500;}
+.room-grid{display:grid;gap:8px;margin-bottom:20px;}
+.grid-7{grid-template-columns:repeat(7,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.room{border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;border:0.5px solid transparent;transition:transform 0.1s;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+.room:hover{transform:scale(1.05);}
+.room:active{transform:scale(0.97);}
+.room-num{font-size:14px;font-weight:900;}
+.room-dot{width:6px;height:6px;border-radius:50%;}
+.room.vacant{background:#f0fdf4;border-color:#86efac;}
+.room.vacant .room-num{color:#15803d;}
+.room.vacant .room-dot{background:#16a34a;}
+.room.occupied{background:#eff6ff;border-color:#93c5fd;}
+.room.occupied .room-num{color:#1d4ed8;}
+.room.occupied .room-dot{background:#2563eb;}
+.room.reserved{background:#fffbeb;border-color:#fcd34d;}
+.room.reserved .room-num{color:#b45309;}
+.room.reserved .room-dot{background:#d97706;}
+.room.maintenance{background:#fff7ed;border-color:#fdba74;}
+.room.maintenance .room-num{color:#c2410c;}
+.room.maintenance .room-dot{background:#ea580c;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:16px;padding:1.5rem;width:90%;max-width:320px;border:0.5px solid #E5E7EB;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.modal-title{font-size:18px;font-weight:900;color:#111;}
+.modal-close{background:#F3F4F6;border:none;border-radius:8px;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#6B7280;font-size:18px;}
+.modal-status{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:1rem;}
+.modal-rows{display:flex;flex-direction:column;gap:8px;}
+.modal-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;}
+.modal-row .key{color:#6B7280;}
+.modal-row .val{font-weight:500;color:#111;}
+.modal-actions{display:flex;gap:8px;margin-top:1.25rem;}
+.btn-action{flex:1;padding:10px;border-radius:10px;font-size:13px;font-weight:700;font-family:'Noto Sans Thai',sans-serif;cursor:pointer;border:0.5px solid #E5E7EB;background:#F3F4F6;color:#111;}
+.btn-action.primary{background:#37160A;color:#FDF5F3;border-color:#37160A;}
+.btn-action.primary:hover{background:#D0643E;}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="topnav">
+    <div class="nav-left">
+      <div class="logo-slot" id="logoSlot" title="กดเพื่ออัปโหลดโลโก้โครงการ">
+        <img id="logoImg" alt="โลโก้โครงการ"/>
+        <div class="logo-placeholder" id="logoPlaceholder">
+          <i class="ti ti-photo-up"></i>
+          <span>โลโก้</span>
+        </div>
+        <input type="file" accept="image/*" onchange="handleLogo(event)" aria-label="อัปโหลดโลโก้โครงการ"/>
+      </div>
+      <div class="nav-brand">
+        <span class="nav-brand-name">Centerize PMS</span>
+        <span class="nav-brand-sub">ระบบจัดการหอพัก</span>
+      </div>
+    </div>
+    <div class="nav-right">
+      <select class="property-select" id="propSelect" onchange="renderGrid()">
+        <option value="A">Property A</option>
+        <option value="B">Property B</option>
+      </select>
+      <div class="nav-avatar" title="Owner">O</div>
+    </div>
+  </nav>
+
+  <div class="tabs">
+    <div class="tab active"><i class="ti ti-grid-dots"></i> ห้องพัก</div>
+    <div class="tab"><i class="ti ti-file-invoice"></i> บิล</div>
+    <div class="tab"><i class="ti ti-tool"></i> ซ่อมบำรุง</div>
+    <div class="tab"><i class="ti ti-settings"></i> ตั้งค่า</div>
+  </div>
+
+  <div class="content">
+    <div class="stats" id="stats"></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#16a34a"></div>ว่าง</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#2563eb"></div>มีผู้เช่า</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#d97706"></div>ติดจอง</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ea580c"></div>ซ่อมบำรุง</div>
+    </div>
+    <div class="grid-label" id="gridLabel"></div>
+    <div class="room-grid" id="roomGrid"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="mTitle"></span>
+      <button class="modal-close" onclick="closeModalDirect()"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="mStatus"></div>
+    <div class="modal-rows" id="mRows"></div>
+    <div class="modal-actions" id="mActions"></div>
+  </div>
+</div>
+
+<script>
+const PROPERTIES={
+  A:{cols:7,rooms:[
+    {n:'1',s:'vacant'},{n:'2',s:'occupied',tenant:'สมชาย ใจดี',rent:'4,500',due:'30 มิ.ย.'},{n:'3',s:'occupied',tenant:'วิภา รักดี',rent:'4,500',due:'30 มิ.ย.'},{n:'4',s:'occupied',tenant:'ธนา สุขใจ',rent:'5,000',due:'30 มิ.ย.'},{n:'5',s:'occupied',tenant:'มานะ ขยัน',rent:'4,500',due:'30 มิ.ย.'},{n:'6',s:'occupied',tenant:'สุดา มีสุข',rent:'4,500',due:'1 ก.ค.'},{n:'7',s:'occupied',tenant:'ประยุทธ์ ดีใจ',rent:'5,000',due:'1 ก.ค.'},
+    {n:'8',s:'vacant'},{n:'9',s:'occupied',tenant:'นิดา งามดี',rent:'4,500',due:'30 มิ.ย.'},{n:'10',s:'vacant'},{n:'11',s:'reserved',note:'จองแล้ว 20 มิ.ย.'},{n:'12',s:'occupied',tenant:'ชลิตา ดีเด่น',rent:'4,500',due:'30 มิ.ย.'},{n:'13',s:'maintenance',note:'ซ่อมแอร์'},{n:'14',s:'vacant'},
+  ]},
+  B:{cols:4,rooms:[
+    {n:'1',s:'occupied',tenant:'กานดา สดใส',rent:'3,500',due:'30 มิ.ย.'},{n:'2',s:'vacant'},{n:'3',s:'occupied',tenant:'ปิยะ รุ่งโรจน์',rent:'3,500',due:'30 มิ.ย.'},{n:'4',s:'reserved',note:'จองแล้ว 25 มิ.ย.'},
+    {n:'5',s:'vacant'},{n:'6',s:'occupied',tenant:'วรรณา แจ่มใส',rent:'3,500',due:'1 ก.ค.'},{n:'7',s:'maintenance',note:'ซ่อมประตู'},{n:'8',s:'occupied',tenant:'ณัฐ มั่นคง',rent:'3,500',due:'1 ก.ค.'},
+  ]}
+};
+const STATUS_TH={vacant:'ว่าง',occupied:'มีผู้เช่า',reserved:'ติดจอง',maintenance:'ซ่อมบำรุง'};
+const STATUS_COLOR={
+  vacant:{bg:'#f0fdf4',text:'#15803d',dot:'#16a34a'},
+  occupied:{bg:'#eff6ff',text:'#1d4ed8',dot:'#2563eb'},
+  reserved:{bg:'#fffbeb',text:'#b45309',dot:'#d97706'},
+  maintenance:{bg:'#fff7ed',text:'#c2410c',dot:'#ea580c'},
+};
+let currentKey='A';
+
+function handleLogo(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    const img=document.getElementById('logoImg');
+    img.src=ev.target.result;
+    img.style.display='block';
+    document.getElementById('logoPlaceholder').style.display='none';
+    document.getElementById('logoSlot').style.border='none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderGrid(){
+  currentKey=document.getElementById('propSelect').value;
+  const prop=PROPERTIES[currentKey];
+  const counts={vacant:0,occupied:0,reserved:0,maintenance:0};
+  prop.rooms.forEach(r=>counts[r.s]++);
+  document.getElementById('stats').innerHTML=`
+    <div class="stat vacant"><div class="stat-num">${counts.vacant}</div><div class="stat-label">ว่าง</div></div>
+    <div class="stat occupied"><div class="stat-num">${counts.occupied}</div><div class="stat-label">มีผู้เช่า</div></div>
+    <div class="stat reserved"><div class="stat-num">${counts.reserved}</div><div class="stat-label">ติดจอง</div></div>
+    <div class="stat maintenance"><div class="stat-num">${counts.maintenance}</div><div class="stat-label">ซ่อมบำรุง</div></div>
+  `;
+  document.getElementById('gridLabel').textContent=`Property ${currentKey} · ${prop.rooms.length} ห้อง`;
+  const grid=document.getElementById('roomGrid');
+  grid.className=`room-grid grid-${prop.cols}`;
+  grid.innerHTML=prop.rooms.map((r,i)=>`
+    <div class="room ${r.s}" onclick="openModal(${i})" role="button" aria-label="ห้อง ${r.n}">
+      <div class="room-num">${r.n}</div>
+      <div class="room-dot"></div>
+    </div>
+  `).join('');
+}
+
+function openModal(i){
+  const r=PROPERTIES[currentKey].rooms[i];
+  const sc=STATUS_COLOR[r.s];
+  document.getElementById('mTitle').textContent='ห้อง '+r.n;
+  document.getElementById('mStatus').innerHTML=`<div class="modal-status" style="background:${sc.bg};color:${sc.text};border:0.5px solid ${sc.dot}40"><div style="width:7px;height:7px;border-radius:50%;background:${sc.dot};margin-right:4px;display:inline-block"></div>${STATUS_TH[r.s]}</div>`;
+  let rows='';
+  if(r.tenant) rows+=`<div class="modal-row"><span class="key">ผู้เช่า</span><span class="val">${r.tenant}</span></div>`;
+  if(r.rent) rows+=`<div class="modal-row"><span class="key">ค่าเช่า</span><span class="val">฿${r.rent}/เดือน</span></div>`;
+  if(r.due) rows+=`<div class="modal-row"><span class="key">ครบกำหนด</span><span class="val">${r.due}</span></div>`;
+  if(r.note) rows+=`<div class="modal-row"><span class="key">หมายเหตุ</span><span class="val">${r.note}</span></div>`;
+  if(!rows) rows=`<div class="modal-row"><span class="key" style="color:#9CA3AF">ห้องนี้ว่างพร้อมให้เช่า</span></div>`;
+  document.getElementById('mRows').innerHTML=rows;
+  let actions='';
+  if(r.s==='vacant') actions=`<button class="btn-action primary">เพิ่มผู้เช่า</button>`;
+  else if(r.s==='occupied') actions=`<button class="btn-action">ออกบิล</button><button class="btn-action primary">รายละเอียด</button>`;
+  else if(r.s==='reserved') actions=`<button class="btn-action primary">ยืนยันการจอง</button>`;
+  else if(r.s==='maintenance') actions=`<button class="btn-action primary">อัปเดตสถานะ</button>`;
+  document.getElementById('mActions').innerHTML=actions;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(e){if(e.target===document.getElementById('modalOverlay'))closeModalDirect();}
+function closeModalDirect(){document.getElementById('modalOverlay').classList.remove('open');}
+renderGrid();
+</script>
+</body>
+</html>
